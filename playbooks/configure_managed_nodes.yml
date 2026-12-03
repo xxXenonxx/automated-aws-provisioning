@@ -1,0 +1,42 @@
+
+---
+- name: Configure managed EC2 nodes
+  hosts: role_managed_node
+  become: true
+  gather_facts: true
+
+  tasks:
+    - name: Update apt package cache
+      ansible.builtin.apt:
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Install Nginx
+      ansible.builtin.apt:
+        name: nginx
+        state: present
+
+    - name: Ensure Nginx is enabled and running
+      ansible.builtin.service:
+        name: nginx
+        state: started
+        enabled: true
+
+    - name: Deploy the project web page
+      ansible.builtin.copy:
+        dest: /var/www/html/index.html
+        content: |
+          <!DOCTYPE html>
+          <html>
+          <head>
+              <title>Automated AWS Provisioning</title>
+          </head>
+          <body>
+              <h1>Automated AWS Provisioning</h1>
+              <p>This EC2 instance is configured using Ansible.</p>
+          </body>
+          </html>
+        owner: root
+        group: root
+        mode: "0644"
+

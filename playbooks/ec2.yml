@@ -16,7 +16,7 @@
     key_pair_name: "automated-aws-project-key"
 
   tasks:
-    - name: Launch an EC2 instance
+    - name: Launch a managed EC2 instance
       amazon.aws.ec2_instance:
         name: "{{ instance_name }}"
         region: "{{ aws_region }}"
@@ -28,6 +28,10 @@
           assign_public_ip: true
         security_groups:
           - "{{ security_group_name }}"
+        tags:
+          Project: automated-aws-provisioning
+          Role: managed_node
+          ManagedBy: Ansible
         state: running
         wait: true
       register: ec2_result
@@ -37,5 +41,6 @@
         msg:
           - "Instance ID: {{ ec2_result.instances[0].instance_id }}"
           - "Instance state: {{ ec2_result.instances[0].state.name }}"
+          - "Public IP: {{ ec2_result.instances[0].public_ip_address }}"
           - "Instance type: {{ ec2_result.instances[0].instance_type }}"
           - "AMI ID: {{ ec2_result.instances[0].image_id }}"

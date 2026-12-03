@@ -9,6 +9,7 @@
     aws_region: us-east-1
     security_group_name: ansible-project-test
     vpc_id: "vpc-0d347abaa076d4f22"
+    controller_security_group_id: "sg-08f423d72c23364d4"
 
   tasks:
     - name: Create a security group
@@ -21,12 +22,16 @@
           - proto: tcp
             ports:
               - 22
-            cidr_ip: "41.233.229.181/32"
+            group_id:
+              - "{{ controller_security_group_id }}"
+
           - proto: tcp
             ports:
               - 80
             cidr_ip: "0.0.0.0/0"
-        rules_egress: []
+        rules_egress:
+          - proto: -1
+            cidr_ip: "0.0.0.0/0"
         state: present
       register: security_group
 
